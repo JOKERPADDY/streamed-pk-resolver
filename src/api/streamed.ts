@@ -43,13 +43,15 @@ export async function listSports(): Promise<Sport[]> {
 }
 
 function mapV1StreamToMatch(item: V1StreamItem): Match {
-  const sources = (item.sources || []).map((s, idx) => ({
-    source: "embed",
-    id: item.stream_key || item.id || "",
-    streamNo: idx + 1,
-    hd: s.quality === "FHD" || s.quality === "HD" || s.quality === "4K",
-    embedUrl: s.url,
-  }));
+  const sources = (item.sources || [])
+    .filter((s) => s.live !== false)
+    .map((s, idx) => ({
+      source: "embed",
+      id: item.stream_key || item.id || "",
+      streamNo: idx + 1,
+      hd: s.quality === "FHD" || s.quality === "HD" || s.quality === "4K",
+      embedUrl: s.url,
+    }));
 
   return {
     id: item.stream_key || item.id || "",
@@ -93,7 +95,7 @@ export async function listStreams(source: string, id: string): Promise<StreamLin
     const data = await getJson<{ stream_key: string; sources?: { quality: string; url: string; live?: boolean }[] }>(
       `/api/v1/sources/${encodeURIComponent(id)}`
     );
-    const list = data.sources || [];
+    const list = (data.sources || []).filter((s) => s.live !== false);
     return list.map((s, idx) => ({
       id: id,
       streamNo: idx + 1,

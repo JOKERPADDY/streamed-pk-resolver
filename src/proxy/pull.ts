@@ -7,7 +7,12 @@ async function request(url: string, referer: string, signal?: AbortSignal) {
     },
     ...(signal ? { signal } : {}),
   });
-  if (!res.ok) throw new Error(`cdn ${res.status}: ${res.statusText.trim() || "failed"}`);
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new Error("Stream is currently offline or starting soon.");
+    }
+    throw new Error(`cdn ${res.status}: ${res.statusText.trim() || "failed"}`);
+  }
   return res;
 }
 
